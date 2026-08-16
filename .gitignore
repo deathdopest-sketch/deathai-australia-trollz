@@ -1,0 +1,27 @@
+﻿# Secrets — NEVER commit
+.env
+
+# Node
+node_modules/
+
+# Runtime data
+DeathAi_Data/
+cam/
+beige_cam/
+
+# Logs
+*.log
+deathai_boot.log
+deathai_crash.log
+nohup.out
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Project-specific extras
+ZomB_AdvancedAI.js
