@@ -831,6 +831,10 @@ class ZomBContextBroker {
 
   /**
    * Format a context object as a prompt-ready string fragment.
+   *
+   * Output is in the bot's register — dry, laconic, Australian — not a monitoring
+   * dashboard. The AI should be able to read it like a brief from a colleague.
+   *
    * @param {Object} ctx  Result of buildContext()
    * @returns {string}
    */
@@ -838,22 +842,71 @@ class ZomBContextBroker {
     if (!ctx) return '';
     const lines = [];
 
+    // User vibe — translate clinical emotion labels into brief situational reads
+    const vibeMap = {
+      hostile      : 'they came in hard',
+      vulnerable   : 'handle with care',
+      grief        : 'handle with care',
+      philosophical: "they're in the deep end",
+      excitement   : 'running hot',
+      boredom      : 'already checked out',
+      argumentative: 'looking for a fight',
+    };
     if (ctx.emotionalState && ctx.emotionalState !== 'neutral') {
-      lines.push(`USER VIBE: ${ctx.nick} seems ${ctx.emotionalState}.`);
+      const vibe = vibeMap[ctx.emotionalState] || ctx.emotionalState;
+      lines.push(vibe);
     }
+
+    // Room state — translate mood codes into situational colour
+    const moodMap = {
+      heated      : "room's been going",
+      bored       : "nobody's home",
+      philosophical: "everyone's thinking too hard",
+      rapid_fire  : "it's a pile-on",
+      consensus   : "they've made up their minds",
+    };
     if (ctx.roomState?.mood && ctx.roomState.mood !== 'neutral') {
-      lines.push(`ROOM STATE: ${ctx.roomState.mood} (velocity: ${ctx.roomState.velocity} msgs/min).`);
+      const roomRead = moodMap[ctx.roomState.mood] || ctx.roomState.mood;
+      lines.push(roomRead);
     }
+
+    // Dominant topic — just name it plainly
     if (ctx.roomState?.dominantTopic) {
-      lines.push(`DOMINANT TOPIC: ${ctx.roomState.dominantTopic}.`);
+      lines.push(`${ctx.roomState.dominantTopic} again`);
     }
+
+    // Episodic memories — weave in naturally, one short sentence max
     if (ctx.episodicMemories && ctx.episodicMemories.length > 0) {
-      const memory = ctx.episodicMemories.map(m => m.content).filter(Boolean).join(' | ');
-      if (memory) lines.push(`REMEMBERED: ${memory}`);
+      const content = ctx.episodicMemories
+        .map(m => m.content)
+        .filter(Boolean)
+        .slice(0, 1)[0];
+      if (content) {
+        const brief = content.length > 80 ? content.slice(0, 80).trimEnd() + '…' : content;
+        lines.push(`last time this happened: ${brief}`);
+      }
     }
+
+    // User history — interaction familiarity, no raw counts
     if (ctx.userMemorySummary) {
-      const { interactionCount, sentimentTrend, topTopics } = ctx.userMemorySummary;
-      lines.push(`USER HISTORY: ${interactionCount} interactions, sentiment ${sentimentTrend > 0 ? 'positive' : sentimentTrend < 0 ? 'negative' : 'neutral'}, topics: ${topTopics?.join(', ') || 'unknown'}.`);
+      const { interactionCount } = ctx.userMemorySummary;
+      if (interactionCount === 1) {
+        lines.push('first time');
+      } else if (interactionCount > 5) {
+        lines.push("you've seen them before");
+      }
+    }
+
+    // Suggested tone — translate to action cues
+    if (ctx.suggestedTone && ctx.suggestedTone !== 'measured') {
+      const toneMap = {
+        escalate: 'push it',
+        deflate : 'take the air out',
+        mirror  : 'give it back to them',
+        ignore  : 'not worth it',
+      };
+      const cue = toneMap[ctx.suggestedTone];
+      if (cue) lines.push(cue);
     }
 
     return lines.join('\n');
