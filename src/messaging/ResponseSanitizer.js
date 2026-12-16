@@ -117,7 +117,7 @@ class ResponseSanitizer {
     prompt_bleed : '[DRIFT] yeah that\'s wild',
     roleplay     : '(leans back) not my problem',
     quote_wrap   : '"nah you\'re cooked"',
-    transcript   : 'User: hey\nZomB: what do you want',
+    transcript   : 'User: hey\nDeathAI_Trollz: what do you want',
     junk         : 'outchea trying to vibe',
     stage_action : '*smirks* sure thing',
     context_bleed: 'fair enough\nNext?\nsystem\nZomB state updated',
@@ -147,10 +147,11 @@ class ResponseSanitizer {
     // Inline backtick-wrapped strings — strip the backticks but keep the content
     s = s.replace(/`([^`\n]{1,200})`/g, '$1').trim();
 
-    // 1. Transcript bleed: "Nick: ... ZomB: actual reply"
-    const zombMatch = s.match(/(?:ZomBv?2?\s*:)\s*(.+)$/si);
-    if (zombMatch) {
-      s = zombMatch[1].trim();
+    // 1. Transcript bleed: "Nick: ... BotName: actual reply"
+    //    Catches DeathAI_Trollz / DeathAiTrollz / DeathAI and legacy ZomB / ZomBv2 prefixes.
+    const botSelfMatch = s.match(/(?:DeathA[Ii]_?(?:Trollz)?|ZomBv?2?)\s*:\s*(.+)$/si);
+    if (botSelfMatch) {
+      s = botSelfMatch[1].trim();
     } else {
       s = s.replace(/^[A-Za-z0-9_\s]{1,30}:\s+/, '').trim();
     }
@@ -162,7 +163,7 @@ class ResponseSanitizer {
     s = s.replace(/\n+Next\?[\s\S]*/i, '').trim();
     s = s.replace(/\s+Next\?\s*$/i, '').trim();   // inline "Next?" at end
     s = s.replace(/\n+system\n[\s\S]*/i, '').trim();
-    s = s.replace(/\n*ZomB\s+state(?:\s+updated)?[^\n]*/gi, '').trim();
+    s = s.replace(/\n*(?:ZomB|DeathA[Ii]_?(?:Trollz)?)\s+state(?:\s+updated)?[^\n]*/gi, '').trim();
 
     // 3b. Leading period+quote artifact — AI outputs `. "text"` or `."text"` as a
     // theatrical opener; strip the period so step 4 can handle the quote normally.

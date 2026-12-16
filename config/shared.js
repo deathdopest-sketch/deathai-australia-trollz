@@ -1,5 +1,5 @@
 // =============================================================================
-// config/shared.js — Settings shared across ZomB and Lilly bots
+// config/shared.js — Shared settings for the DeathAiAustralia_Trollz bot stack.
 // =============================================================================
 'use strict';
 

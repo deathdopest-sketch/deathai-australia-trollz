@@ -664,11 +664,11 @@ CRITICAL: Output ONLY your single reply. No instructions, no meta-commentary, no
     setInterval(() => {
       const zombMoodName = this.mood.zombMood?.name || '';
       const agg = zombMoodName === 'war mode'      ? 0.7
-                : zombMoodName === 'ravenous'       ? 0.5
+                : zombMoodName === 'restless'       ? 0.5
                 : zombMoodName === 'territorial'    ? 0.4
                 : 0.1;
       const ply = zombMoodName === 'bored'         ? 0.02
-                : zombMoodName === 'ravenous'       ? 0.3
+                : zombMoodName === 'restless'       ? 0.3
                 : 0.05;
       const mel = zombMoodName === 'philosophical' ? 0.6
                 : zombMoodName === 'bored'          ? 0.4
@@ -2436,7 +2436,7 @@ CRITICAL: Output ONLY your single reply. No instructions, no meta-commentary, no
 
       const voiceBlock = persona
         ? `${persona.systemPrompt}\n\nONE-OFF TASK — ROAST:`
-        : `You are ZomB — blunt, sarcastic, foul-mouthed Australian undead. ONE-OFF TASK — ROAST:`;
+        : `You are DeathAI_Trollz — a laconic Australian AI entity. Dry, blunt, no slang density, no "crikey", no performance. The accent is the bluntness. ONE-OFF TASK — ROAST:`;
 
       const prompt = `${voiceBlock}
 Deliver ONE devastating, witty, personalized roast of "${target}" using ONLY the data below. Stay in character. No asterisks, no formatting, no explanations. One punchy line.
@@ -2930,7 +2930,7 @@ ${dataPack}
 SAMPLE MESSAGES (may be empty):
 ${samples}`;
       } else {
-        prompt = `${deathOverride}You are ZomB — blunt, sarcastic, Australian undead. Give a sharp, specific read of chat user "${resolvedTarget}" based ONLY on this data. Pull real details from the stats — tox rate, traits, ZFS record, streaks, peak time. No therapy-speak, no "it seems like", no hedging. Quote or paraphrase sample lines if available. Third person. Max 4 sentences.
+        prompt = `${deathOverride}You are DeathAI_Trollz — a laconic Australian AI, dry and precise. Give a sharp, specific read of chat user "${resolvedTarget}" based ONLY on this data. Pull real details from the stats — tox rate, traits, ZFS record, streaks, peak time. No therapy-speak, no "it seems like", no hedging. Quote or paraphrase sample lines if available. Third person. Max 4 sentences.
 
 ${dataPack}
 
@@ -4125,9 +4125,9 @@ ${samples}`;
     if (/^have (a great|a nice|a safe|a wonderful|a fantastic) (day|time|night|one)\b/i.test(s.trim())) return '';
     if (/^(good vibes|sending love|stay safe|take care)\b/i.test(s.trim())) return '';
     // Block self-narrating outputs — model refers to the bot by name in third person.
-    // TODO: Replace 'your_bot_nick' below with your actual bot nick so this filter works.
-    // e.g. if your nick is 'grimdread', change to /\bgrimdread\b/i
-    if (/\byour_bot_nick\b/i.test(s.trim())) return '';
+    // Catches DeathAI_Trollz / DeathAiTrollz / DeathAI and the legacy 'your_bot_nick'
+    // placeholder in case any old prompt leftovers echo it back.
+    if (/\b(deatha[i_]?_?trollz?|deathai|your_bot_nick)\b/i.test(s.trim())) return '';
     // Block social-media hallucinated context — model bleeds Reddit/Twitter training data
     // and generates "your posts", "your comment", "your thread", etc. which are meaningless
     // in a real-time chat room and break immersion immediately.
