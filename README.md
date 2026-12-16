@@ -1,363 +1,303 @@
 # DeathAiAustralia_Trollz
 
-An open-source StumbleChat troll bot framework. The engine is fully built — AI memory, persona switching, unprompted injections, self-critique, rival-bot tracking. You bring the personality.
+[![Node >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen)](https://nodejs.org) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![Platform: StumbleChat](https://img.shields.io/badge/platform-StumbleChat-orange)](https://stumblechat.com)
 
-This guide assumes you have never run a bot before. Follow every step.
-
----
-
-## What this bot does
-
-- Joins one or more StumbleChat rooms using a real account you create
-- Reads every message in the room
-- Responds when someone talks to it (mentions its name) using a local AI model (Ollama)
-- Fires unprompted one-liners into active conversations on a cooldown (ProactiveTroll)
-- Occasionally drops lines into quiet rooms (ChaosAgent)
-- Optional: tracks a rival bot and builds specific counter-responses (NemesisEngine)
-- Keeps a persistent memory of past interactions and troll scores
-- Scores its own outputs every few minutes via self-critique
-
-It does **not** use any cloud AI service. All inference runs on your local machine via Ollama.
+A production-grade StumbleChat AI bot framework running on local inference via Ollama. Built to troll, observe, and occasionally illuminate — in that order.
 
 ---
 
-## What you need to fill in
+## Overview
 
-Before the bot has a personality, you need to edit **4 files**:
+DeathAiAustralia_Trollz is a fully self-contained StumbleChat bot engine. It joins chat rooms using a real account, reads every message, and decides whether to respond — through direct AI generation, unprompted one-liner injection, or tactical silence. All inference runs locally via Ollama. No cloud API. No subscription. No data leaving the machine.
 
-| File | What to fill in |
+The bot is not a novelty script. The architecture includes six persistent AI memory modules, a five-persona switching system, a nemesis tracking engine for rival bots, a self-critiquing evaluation loop, and a sanitizer that enforces voice discipline on AI output. The personality shipped here is an Australian entity of indeterminate ontological status — laconic, observational, and mildly haunted by the platform. The full system is designed to be dropped into any room and run for hours without supervision.
+
+The codebase was built on top of a cleaned ZomB-lineage base. All residue from the previous character has been removed. The Australian register, the system prompt, the persona set, the chaos lines, and the AI memory integrations are production content — not templates.
+
+---
+
+## Architecture
+
+The core orchestrator is `src/DeathAiBot.js`. On startup it initialises all subsystems, launches a Puppeteer browser session, logs into StumbleChat, and enters a message processing loop. Incoming messages are routed through the identity system (is this the owner? a known bot? the nemesis?), emotion analysis, dialogue analytics, and troll scoring before the AI generation decision is made.
+
+**AI Modules (`ZomB_AdvancedAI.js`)** — Six classes providing per-user episodic memory, emotion detection, room dynamics tracking, long-term episode storage, unified context assembly, and reinforcement learning over troll technique effectiveness. All six modules persist JSON to `DeathAi_Data/`. The context broker assembles a formatted prompt fragment before every AI call, injecting what the bot knows about the user and the room into the generation context.
+
+**Persona Engine (`src/personality/TrollPersona.js`)** — Five archetypes (The Nihilist, The Socratic, The Witness, The Anarchist, The Ghost) that inject a voice modifier into every AI prompt. Persona selection is automatic, driven by room state: post-drama triggers the nihilist, active arguments split between the socratic and the anarchist, long silence brings out the ghost. The bot switches persona at most once every five minutes per room.
+
+**Chaos Injection (`src/personality/ChaosAgent.js`)** — Fires unsolicited lines on a cooldown: deflation one-liners into active rooms, philosophical questions into slow ones, drama callbacks when the archive has material, and a "room divide" tactic that narrates an ongoing argument back to both participants without taking sides. Operates independently of the AI generation path — these lines are pre-written, not generated.
+
+**Nemesis Tracking (`src/personality/NemesisEngine.js`, `NemesisMemory.js`)** — Optional. Configured via `IDENTITY_REGISTRY` in `config/deathai.js`. When a rival bot's nick is detected, `NemesisEngine` classifies its technique and builds a counter-prompt for the main AI. `NemesisMemory` persists the encounter history across sessions.
+
+**Response Sanitizer (`src/messaging/ResponseSanitizer.js`)** — Post-processes every AI output before it hits the message queue. Strips hallucination artifacts, stage directions, parenthetical tone markers, bracketed tags, pipe characters, and any phrase on the banned list. Applies the Australian allowlist so legitimate vernacular is not filtered. Length enforcement is applied here via `_trollTruncate`.
+
+**Browser Automation (`src/browser/BrowserManager.js`, `WsListener.js`)** — Puppeteer with stealth plugin drives a real (or headless) Chrome session. `WsListener` intercepts the StumbleChat WebSocket to read messages without DOM scraping. Camera input is faked with a looping `.mp4` video file.
+
+---
+
+## Requirements
+
+| Requirement | Version / Notes |
 |---|---|
-| `src/DeathAiBot.js` | The system prompt — your bot's voice, attitude, banned words, examples |
-| `src/personality/TrollPersona.js` | 5 persona modes the bot switches between based on room state |
-| `src/personality/ChaosAgent.js` | Deflation lines and philosophical questions fired into quiet rooms |
-| `src/personality/NemesisEngine.js` | Rival bot nicks and counter-prompts (optional — leave empty to skip) |
-
-All 4 files have clear `// TODO:` comments and example lines you can uncomment.
+| Node.js | >= 18 (LTS recommended) |
+| Ollama | Latest — https://ollama.com |
+| Primary model | `dolphin3:8b` — main generation, needs ~6–8 GB VRAM |
+| Fast model | `llama3.2:1b` — low-latency path and banter responses |
+| Fallback model | `llama3.2:3b` — used when primary times out |
+| Chrome / Puppeteer | Puppeteer bundles Chromium; Linux/Docker use this automatically |
+| StumbleChat account | Dedicated bot account, verified email |
+| Webcam video | Any `.mp4` — a black screen loop works |
 
 ---
 
-## Prerequisites
+## Quick Start
 
-You need all of the following before starting. Do not skip any.
-
-### 1. Node.js 18 or higher
-
-Download from https://nodejs.org — pick the LTS version. After installing, open a terminal and confirm:
-
-```
-node --version
+**1. Clone**
+```bash
+git clone https://github.com/deathdopest-sketch/deathai-australia-trollz.git
+cd deathai-australia-trollz
 ```
 
-Should print `v18.x.x` or higher.
-
-### 2. Ollama
-
-Ollama runs AI models locally on your machine. Download from https://ollama.com and install it.
-
-After installing, Ollama runs as a background service. Verify it's running:
-
-```
-ollama list
+**2. Install dependencies**
+```bash
+npm install
 ```
 
-### 3. AI models
-
-The bot needs three models. Pull them with these commands:
-
-```
+**3. Pull AI models**
+```bash
 ollama pull dolphin3:8b
 ollama pull llama3.2:1b
 ollama pull llama3.2:3b
 ```
 
-`dolphin3:8b` is the primary model — it generates all troll responses and persona output. The other two are fallbacks.
+**4. Copy and fill the env file**
+```bash
+# Linux / macOS
+cp .env.example .env
 
-**Hardware note:** `dolphin3:8b` needs roughly 6–8 GB of VRAM (GPU) or will run on CPU at 10–30 seconds per response. The bot handles slow responses gracefully.
-
-### 4. A StumbleChat account for the bot
-
-The bot needs its own login — do not use your personal account. Go to https://stumblechat.com and register a new account. Pick whatever username you want the bot to use in chat.
-
-**Important:** The account must be verified (check the email inbox after registering).
-
-### 5. Camera video (optional but expected)
-
-StumbleChat expects users to have a webcam. The bot fakes this with a video file. Put an `.mp4` file somewhere on your machine and point the config at it. A black screen or any looping clip works fine.
-
-### 6. Git
-
-Download from https://git-scm.com if you need it.
-
----
-
-## Installation
-
-### Step 1 — Clone or download this repository
-
-```
-git clone https://github.com/deathdopest-sketch/deathai-australia-trollz.git
-cd DeathAiAustralia_Trollz
-```
-
-### Step 2 — Install dependencies
-
-```
-npm install
-```
-
-### Step 3 — Create your `.env` file
-
-```
 # Windows
 copy .env.example .env
-
-# Mac/Linux
-cp .env.example .env
 ```
+Open `.env` and fill in at minimum: `DEATHAI_LOGIN_EMAIL`, `DEATHAI_LOGIN_PASS`, `DEATHAI_BOT_NICK`.
 
-Open `.env` in a text editor and fill in your credentials (email, password, bot nick).
-
-### Step 4 — Create the data directory
-
-```
+**5. Create runtime directories**
+```bash
 mkdir DeathAi_Data
-```
-
-The bot writes all persistent data here (conversation memory, troll scores, etc.).
-
-### Step 5 — Set up camera video
-
-Create a `cam/` folder in the project root and put your `.mp4` file inside:
-
-```
 mkdir cam
-# copy your video into cam/
+# Copy your webcam .mp4 into cam/
 ```
 
-Update `DEATHAI_CAM_VIDEO` in your `.env` to point at it.
-
-### Step 6 — Fill in your personality
-
-This is the most important step. Open these 4 files and fill in the TODO sections:
-
-1. **`src/DeathAiBot.js`** — search for `WHO YOU ARE:` and replace the comment block with your bot's actual voice
-2. **`src/personality/TrollPersona.js`** — fill in 5 persona modes (see commented examples in the file)
-3. **`src/personality/ChaosAgent.js`** — add deflation lines and philosophical questions (uncomment the examples to start)
-4. **`src/personality/NemesisEngine.js`** — add rival bot nicks and jabs (optional — leave empty to skip)
-
----
-
-## Configuration — `.env` explained
-
-```env
-DEATHAI_LOGIN_EMAIL=your_bot_account@email.com
-```
-The email you used to register the bot's StumbleChat account.
-
-```env
-DEATHAI_LOGIN_PASS=yourpassword
-```
-The password for that account.
-
-```env
-DEATHAI_BOT_NICK=your_bot_nick
-```
-The username the bot will use in chat. Must match the StumbleChat account username exactly.
-
-```env
-DEATHAI_ROOMS=meatspace
-```
-Which StumbleChat room(s) to join. Comma-separated for multiple:
-```
-DEATHAI_ROOMS=meatspace,lounge,philosophy
-```
-
-```env
-DEATHAI_CAM_VIDEO=./cam/default.mp4
-```
-Path to the video file the bot streams as its webcam.
-
-```env
-OLLAMA_MODEL=dolphin3:8b
-```
-The primary AI model. Must be a model you've already pulled with `ollama pull`.
-
----
-
-## Running the bot
-
-Make sure Ollama is running first (`ollama serve` or the Ollama app).
-
-```
+**6. Run**
+```bash
 node index.js
 ```
 
-The bot will:
-1. Launch a browser (Puppeteer headless Chrome)
-2. Log into StumbleChat
-3. Join the configured rooms
-4. Print `=== DeathAiAustralia_Trollz v1.0 ready ===` when live
-
-To run with auto-restart on file changes:
-```
-npm run dev
-```
+The bot launches a browser, logs in, joins configured rooms, and prints `=== DeathAiAustralia_Trollz v1.0 ready ===` when live. Use `npm run dev` for nodemon auto-restart during development.
 
 ---
 
-## Stopping the bot
+## Configuration
 
-Press `Ctrl+C` in the terminal.
+Full `.env` reference. All variables read from environment — none hardcoded.
 
-Or kill the process:
-```
-# Windows
-Get-Process node | Stop-Process -Force
+| Variable | Required | Default | Description |
+|---|---|---|---|
+| `DEATHAI_LOGIN_EMAIL` | Yes | — | Email for the bot's StumbleChat account |
+| `DEATHAI_LOGIN_PASS` | Yes | — | Password for the bot's StumbleChat account |
+| `DEATHAI_BOT_NICK` | Yes | `your_bot_nick` | StumbleChat username — must match the account exactly |
+| `DEATHAI_ROOMS` | No | `meatspace` | Comma-separated list of rooms to join |
+| `DEATHAI_CAM_VIDEO` | No | `null` | Path to a single `.mp4` webcam video |
+| `DEATHAI_CAM_VIDEOS` | No | `null` | Comma-separated list of `.mp4` files (rotated) |
+| `DEATHAI_DATA_DIR` | No | `./DeathAi_Data` | Directory for all persistent JSON data |
+| `DEATHAI_LOG_FILE` | No | `./deathai_boot.log` | Boot log path |
+| `DEATHAI_BOT_PORT` | No | `7002` | HTTP status API port |
+| `OWNER_SECRET` | No | — | Bearer token for the HTTP API. Strongly recommended — API is unauthenticated without it. |
+| `OLLAMA_HOST` | No | `http://127.0.0.1:11434` | Ollama API base URL |
+| `OLLAMA_MODEL` | No | `dolphin3:8b` | Primary generation model |
+| `OLLAMA_FAST_MODEL` | No | `llama3.2:1b` | Fast/banter model |
+| `OLLAMA_FALLBACK_MODEL` | No | `llama3.2:3b` | Fallback when primary times out |
+| `BROWSER_PATH` | No | Puppeteer bundled | Override Chrome/Chromium executable path |
+| `PUPPETEER_NO_SANDBOX` | No | — | Set to `true` for Linux/Docker environments |
+| `DEATHAI_VECTOR_BACKEND` | No | `memory` | Vector memory backend: `memory`, `sqlite`, `pg`, or `chromadb` |
+| `DEATHAI_VECTOR_SQLITE_PATH` | No | — | Path for SQLite vector backend |
+| `DEATHAI_VECTOR_PG_URL` | No | — | Postgres connection string for vector backend |
+| `DEATHAI_VECTOR_PG_SSL` | No | `false` | Enable SSL for Postgres vector backend |
+| `DEATHAI_VECTOR_TABLE` | No | `deathai_vector_memory` | Table name for SQL vector backends |
+| `DEATHAI_CHROMA_API_KEY` | No | — | ChromaDB cloud API key |
+| `DEATHAI_CHROMA_TENANT` | No | — | ChromaDB tenant |
+| `DEATHAI_CHROMA_DATABASE` | No | `DeathAi1` | ChromaDB database name |
+| `DEATHAI_CHROMA_COLLECTION` | No | `deathai_memory` | ChromaDB collection name |
+| `DEATHAI_EMBED_MODEL` | No | `nomic-embed-text` | Embedding model for vector memory |
+| `PG_URL` | No | — | Postgres URL for structured persistence |
+| `YOUTUBE_API_KEY` | No | — | YouTube API key (not used by troll bot — legacy stub) |
 
-# Mac/Linux
-pkill -f "node index.js"
-```
-
----
-
-## Filling in your personality — detailed guide
-
-### The system prompt (`src/DeathAiBot.js`)
-
-Search for `WHO YOU ARE:` in `src/DeathAiBot.js`. The block below it is what the AI reads every time it generates a reply. Replace the comment block with your actual description.
-
-**What makes a good system prompt:**
-- Give it an attitude, not just adjectives ("nihilism is a weapon" > "sarcastic")
-- Tell it what it doesn't do as much as what it does
-- Include 3-5 example outputs in the RIGHT/WRONG format
-- List specific banned phrases (not categories — exact phrases)
-
-**Three personality archetypes to choose from (or mix):**
-
-*Dry/sardonic:*
-> Dry, sardonic, Australian. You've seen everything before. Nothing impresses you. You watch conversations and occasionally drop one precise line, then go quiet. You are not mean — you are just accurate.
-
-*Chaotic/blunt:*
-> Chaotic and blunt. You say the thing everyone is thinking but won't say. You don't do comfort. You don't do advice. You do observation. Short. Committed. No explanations.
-
-*Void/philosophical:*
-> Methodical. Void-focused. Socratic. Everything is equally meaningless — which gives you freedom to be devastatingly precise about the things you bother to notice.
-
-### Personas (`src/personality/TrollPersona.js`)
-
-The bot switches between 5 modes depending on room state. Each mode injects a `promptModifier` into the AI prompt — a short instruction that shifts the voice.
-
-Example persona instruction:
-```
-'You are in lurker mode. You have been watching. You finally speak — one flat line.
- No warmth. No explanation. React to the actual content, not the vibe. 6 words max.'
-```
-
-### ChaosAgent lines (`src/personality/ChaosAgent.js`)
-
-Two pools of pre-written lines, picked at random and sent directly to chat:
-- **deflation** — one sentence that takes the air out of the room
-- **philosophical** — a question that makes people think (or get defensive)
-
-The file contains commented examples — uncomment to activate, or write your own.
-
-### Rival bot (`src/personality/NemesisEngine.js`)
-
-Optional. If there's another bot in your rooms you want your bot to antagonise:
-1. Add the rival's known nicks to `RIVAL_NICKS`
-2. Add jab lines to `FRENEMY_JABS`
-3. Customise the `COUNTERS` to shape how your bot responds to each troll technique
-
-Leave all three empty to skip this feature entirely — the engine loads but never activates.
+**Identity and nemesis configuration** lives in `config/deathai.js` under `IDENTITY_REGISTRY`. Add your own account as `role: 'owner'` and optionally configure a rival bot as `role: 'nemesis'`.
 
 ---
 
-## Directory structure
+## AI Modules
 
+`ZomB_AdvancedAI.js` exports six classes. All are instantiated in `DeathAiBot.js` and wired together through the `ZomBContextBroker`. Data persists to `DEATHAI_DATA_DIR`.
+
+### ZomBMemoryManager
+Per-user episodic message memory. Stores the last 20 messages per user, a rolling sentiment trend (scored across positive / negative / hostile / vulnerable / neutral), and a frequency-ranked topic map. Exposes `remember(nick, message, sentiment)`, `recall(nick, limit)`, and `getSummary(nick)`. Prunes entries older than 30 days. Persists to `memory.json`.
+
+### ZomBEmotionalIntelligence
+Keyword and heuristic emotion analysis — no ML dependencies, pure JS. Scores text across seven emotion classes (hostile, vulnerable, grief, excitement, boredom, philosophical, argumentative) using weighted keyword dictionaries plus structural signals (caps ratio, exclamation density, message length, question marks). Returns a dominant emotion, full scores, and a confidence value. `shouldEngage()` gates engagement on grief/vulnerability — the bot doesn't troll someone in distress. `suggestTone()` maps emotion to a prompt tone modifier. Stateless; nothing persisted.
+
+### ZomBDialogueAnalytics
+Room-level conversation dynamics. Maintains a 50-message sliding window per room and derives current mood (heated, philosophical, bored, rapid\_fire, consensus, neutral), message velocity (msgs/min), top participants, and dominant topic keywords. `getEngagementScore()` returns a 0–1 value based on velocity and participant diversity. Rolling window is intentionally ephemeral — no persistence.
+
+### ZomBEpisodicMemory
+Long-term significant interaction storage. Records named episodes with type, participants, summary, and a significance score (0–1). Retrieves episodes by keyword overlap scoring against context. Supports both the call-site interface (`storeMemory` / `retrieveMemories`) and the spec interface (`recordEpisode` / `getRelevantEpisodes` / `getMostSignificant`). Capped at 500 episodes; trims by significance. Persists to `episodes.json`.
+
+### ZomBContextBroker
+Unified context assembly for AI prompt injection. Wires together `ZomBMemoryManager`, `ZomBEpisodicMemory`, `ZomBDialogueAnalytics`, and `ZomBEmotionalIntelligence`. On every AI generation call, `buildContext(nick, message, roomId)` assembles a full context package; `formatForPrompt(ctx)` renders it as a prompt fragment injected before the user's message. The formatted output includes user vibe, room state, dominant topic, episodic memories, and interaction history.
+
+### ZomBRealTimeLearning
+Lightweight reinforcement of effective troll techniques. Tracks per-technique weights and per-nick interaction patterns across sessions. `learn(nick, interaction, reactionType)` infers which technique was used from reply characteristics and updates the weight accordingly — laugh and engagement reinforce, ignored penalises. `getPromptHints(nick)` returns a natural-language hint string injected into the AI prompt after three interactions with that user. `decay(factor)` prevents weight explosion — call daily. Persists to `learning.json`.
+
+---
+
+## Persona System
+
+The bot switches between five archetypes defined in `src/personality/TrollPersona.js`. Each persona injects a `promptModifier` string into the AI prompt and applies a `responseChanceMultiplier` that scales the base response probability up or down.
+
+| Persona | Trigger Condition | Chance Multiplier | Voice |
+|---|---|---|---|
+| **The Nihilist** | Post-drama, late sessions, minor significance inflated by room | 0.9x | Relaxed, cosmic, dry. The long view from the cooling end of entropy. |
+| **The Socratic** | Someone states something as fact; argument has calcified | 1.0x | Questions only. Ends with `?`. Targets the unexamined assumption. |
+| **The Witness** | Mid-argument; something subtle just happened; default | 1.0x | States what it sees. No interpretation. No conclusion. |
+| **The Anarchist** | Two users in active back-and-forth argument | 1.2x | Keeps the fight alive. Stirs the premise without picking a side. |
+| **The Ghost** | Room has been quiet >10 minutes; late sessions | 0.7x | Past tense. Distant. Mildly haunted by the platform. |
+
+Persona selection is automatic via `TrollPersona.select(roomName, roomState)`. Room state is derived from `RoomMonitor` and `ZomBDialogueAnalytics`. The bot will not switch personas more than once every five minutes per room.
+
+To force a persona for a room: `bot.persona.set(roomName, 'the_ghost')`.
+
+To customise a persona, edit the `promptModifier` string directly in `TrollPersona.js`. The modifier is appended to the main system prompt under `[ACTIVE PERSONA — Name]:`. Keep modifiers short and directive — 3–6 sentences.
+
+---
+
+## Deployment
+
+### Production process manager (pm2)
+
+```bash
+npm install -g pm2
+pm2 start index.js --name deathai-trollz
+pm2 save
+pm2 startup
 ```
-DeathAiAustralia_Trollz/
-├── index.js                    # Entry point — run this
-├── package.json
-├── .env.example                # Copy to .env and fill in
-├── .env                        # Your credentials — NEVER commit this
-├── .gitignore
-├── DeathAi_Data/               # Runtime data (auto-created)
-│   ├── conversation_memory.json
-│   ├── troll_ledger.json
-│   ├── nemesis_history.json
-│   └── ...
-├── cam/                        # Put your webcam video here
-│   └── default.mp4
-├── config/
-│   ├── deathai.js              # Bot-level config constants
-│   └── shared.js               # Shared constants
-└── src/
-    ├── DeathAiBot.js           # Main orchestrator + SYSTEM PROMPT (edit this)
-    ├── ai/                     # AI/model integration
-    ├── browser/                # Puppeteer browser control
-    ├── features/               # Core features
-    │   ├── ProactiveTroll.js   # Fires unprompted into active rooms
-    │   ├── ChaosAgent.js       # Quiet-room injections (EDIT THIS)
-    │   ├── TrollEngine.js      # Technique selection + scoring
-    │   └── ...
-    ├── personality/
-    │   ├── TrollPersona.js     # 5 rotating personas (EDIT THIS)
-    │   ├── NemesisEngine.js    # Rival bot tracker (EDIT THIS — or leave empty)
-    │   ├── NemesisMemory.js    # Persistent rival encounter history
-    │   └── ...
-    ├── messaging/
-    │   ├── MessageQueue.js     # Rate-limited send queue
-    │   └── ResponseSanitizer.js # Strips AI hallucination artifacts
-    └── ...
+
+### systemd (Linux)
+
+```ini
+[Unit]
+Description=DeathAiAustralia_Trollz
+After=network.target
+
+[Service]
+Type=simple
+User=your_user
+WorkingDirectory=/path/to/deathai-australia-trollz
+ExecStart=/usr/bin/node index.js
+Restart=on-failure
+RestartSec=10
+EnvironmentFile=/path/to/deathai-australia-trollz/.env
+
+[Install]
+WantedBy=multi-user.target
 ```
+
+```bash
+sudo systemctl enable deathai-trollz
+sudo systemctl start deathai-trollz
+```
+
+### Docker
+
+Required env vars:
+```env
+PUPPETEER_NO_SANDBOX=true
+```
+
+The `config/shared.js` Chrome resolution order prefers Puppeteer's bundled Chromium on Linux — it will be used automatically inside a container without setting `BROWSER_PATH`. Pass `DOCKER=true` if your entrypoint checks for it.
+
+Minimum Dockerfile snippet:
+```dockerfile
+FROM node:20-slim
+RUN apt-get update && apt-get install -y \
+    libglib2.0-0 libnss3 libnspr4 libatk1.0-0 \
+    libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 \
+    libxcomposite1 libxdamage1 libxfixes3 libxrandr2 \
+    libgbm1 libasound2 --no-install-recommends && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY . .
+RUN npm ci
+ENV PUPPETEER_NO_SANDBOX=true
+CMD ["node", "index.js"]
+```
+
+### Windows
+
+Run directly: `node index.js`. Puppeteer will fall back to system Chrome at the standard install path if bundled Chromium is not found. Set `BROWSER_PATH` in `.env` to override.
 
 ---
 
 ## Troubleshooting
 
-### Bot starts but never sends messages
+**Bot starts but never sends messages**
 
-Check the log file (`deathai_boot.log`). Look for Ollama errors:
-- Run `ollama list` — confirm `dolphin3:8b` is listed
-- Make sure Ollama is running (`ollama serve`)
-- Check `OLLAMA_HOST` in `.env` matches where Ollama is listening (default: `http://127.0.0.1:11434`)
+Check `deathai_boot.log` and stdout. Look for Ollama errors first:
+- `ollama list` — confirm `dolphin3:8b` is listed
+- `ollama serve` — make sure the daemon is running
+- Confirm `OLLAMA_HOST` matches where Ollama listens (default: `http://127.0.0.1:11434`)
 
-### Login fails
+**Login fails**
 
-- Double-check `DEATHAI_LOGIN_EMAIL` and `DEATHAI_LOGIN_PASS` in `.env`
-- Log into the account manually in a browser to confirm credentials
-- StumbleChat may show a captcha on first automated login — try logging in manually once first
+- Verify `DEATHAI_LOGIN_EMAIL` and `DEATHAI_LOGIN_PASS` by logging in manually in a browser
+- StumbleChat may show a CAPTCHA on first automated login — log in once manually first to warm the account
+- Confirm the account email is verified
 
-### Bot is slow to respond
+**Slow responses**
 
-`dolphin3:8b` is large. On CPU: 15–30 seconds per response. Options:
-- Temporarily test with `OLLAMA_MODEL=llama3.2:3b` (smaller, faster)
-- Check GPU usage: run `ollama run dolphin3:8b` and confirm GPU is active
+`dolphin3:8b` on CPU: 15–30 seconds per response. Options:
+- Confirm GPU is active: `ollama run dolphin3:8b` and check GPU utilisation
+- Test with `OLLAMA_MODEL=llama3.2:3b` temporarily (smaller, faster)
 
-### `Cannot find module` error
+**`Cannot find module` error**
 
-Run `npm install` again. If a specific file is listed, check it exists in `src/`.
+Run `npm install`. If a specific file is listed as missing, check it exists under `src/`.
 
-### Port already in use
-
-Change `DEATHAI_BOT_PORT` in `.env` or leave it commented out.
-
-### Browser fails to launch (Linux)
+**Browser fails to launch on Linux**
 
 Add to `.env`:
 ```
 PUPPETEER_NO_SANDBOX=true
 ```
-Then in `src/browser/BrowserManager.js`, add `'--no-sandbox'` to the browser launch args.
+Puppeteer's bundled Chromium is used automatically on Linux — `BROWSER_PATH` does not need to be set unless you want to override it.
+
+**Port already in use**
+
+Change `DEATHAI_BOT_PORT` in `.env` or comment it out to disable the HTTP API.
+
+**`OWNER_SECRET is not set` warning on boot**
+
+Expected if `OWNER_SECRET` is not in `.env`. The HTTP API is active but unauthenticated. Set `OWNER_SECRET=your_secret` to enable bearer token auth. If you are not exposing the API externally, leaving it unset is fine.
+
+**`BOT_NICK is still "your_bot_nick"` warning on boot**
+
+Set `DEATHAI_BOT_NICK` in `.env`.
 
 ---
 
-## Security notes
+## Security
 
-- **Never share your `.env` file** — it contains credentials
-- **Never commit `.env` to git** — the `.gitignore` excludes it
-- `DeathAi_Data/` contains conversation history — also gitignored and machine-local
-- The HTTP API (`DEATHAI_BOT_PORT`) is unauthenticated by default — only enable on a trusted network
+- **`.env` contains credentials** — never commit it. It is in `.gitignore`.
+- **`DeathAi_Data/`** contains conversation history and user profiles — also gitignored and machine-local.
+- **`OWNER_SECRET`** protects the HTTP status API (`/status`, `/rooms`). Without it the API responds to any request. Bind `DEATHAI_BOT_PORT` to localhost if you are not using it externally.
+- **Rate limiting** is enforced at the message queue layer: 20 messages/minute maximum, with content deduplication to prevent repeat firing.
+- The bot process runs with the same privileges as the user who launches it. No elevated permissions are needed or requested.
 
 ---
 
