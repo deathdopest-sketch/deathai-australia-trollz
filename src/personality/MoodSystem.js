@@ -37,11 +37,11 @@ class MoodSystem {
 
     // ── Layer 2 defaults ──────────────────────────────────────────────────
     this._botMoodPool = config.botMoods || [
-      { name: 'ravenous',      hint: 'hungry for chaos, responses are more aggressive and impulsive. shorter. sharp.' },
-      { name: 'philosophical', hint: 'brooding and introspective. occasional dark observations about existence. still savage but thoughtful.' },
-      { name: 'war mode',      hint: 'fully activated, zero chill. everything is a battle. terse, combative, ready to go.' },
+      { name: 'restless',      hint: 'can\'t settle. responses are sharper, quicker, more impulsive. shorter sentences.' },
+      { name: 'philosophical', hint: 'brooding, observational. occasional dark observations about existence. dry, not poetic.' },
+      { name: 'war mode',      hint: 'fully activated, zero chill. every reply has edges. terse, combative, done suffering fools.' },
       { name: 'bored',         hint: 'barely paying attention. dry, minimal effort, sarcastic about everything including yourself.' },
-      { name: 'territorial',   hint: 'protective of the room, suspicious of new energy, marking ground. possessive edge to responses.' },
+      { name: 'territorial',   hint: 'possessive of the room. suspicious of new energy. marking ground without saying so.' },
     ];
 
     // ── Initial state ──────────────────────────────────────────────────────
