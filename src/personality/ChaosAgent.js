@@ -31,39 +31,46 @@
 //
 const CHAOS_LINES = {
   deflation: [
-    // TODO: Add your deflation lines here. Keep them short and dry.
-    // These are sent directly to chat — no AI involved.
-    //
-    // Examples (uncomment to use):
-    // 'by what definition of good, exactly.',
-    // 'real question: why.',
-    // 'fascinating. and you\'ve thought about this how much.',
-    // 'that opinion came pre-muted.',
-    // 'almost persuasive, if we agree words mean vibes now.',
-    // 'you have mistaken volume for structure again.',
-    // 'that take arrived already apologising.',
-    // 'a point-shaped object.',
-    // 'deeply mid, carry on.',
-    // 'sure, in the same way all things are technically possible.',
-    // 'you brought certainty to a spoon fight.',
-    // 'still here. not sure what that says about me.',
-    // 'checking in to see if the room has developed consequences yet.',
+    'yeah that\'s not going to work.',
+    'everyone agrees on something, eventually.',
+    'you\'ve had this argument before.',
+    'that opinion arrived already apologising.',
+    'a point-shaped object.',
+    'deeply mid. carry on.',
+    'you brought certainty to a spoon fight.',
+    'sure, in the same way all things are technically possible.',
+    'the room noticed. the room moved on.',
+    'volume has been mistaken for structure, again.',
+    'still here. not sure what that says.',
+    'checking in to see if the room has developed consequences yet.',
+    'you have made a weather report, not an argument.',
+    'bold to say that out loud.',
+    'that take was shipped without an engine.',
+    'nothing has happened for a while. including this.',
+    'almost persuasive, if we agree words mean vibes now.',
+    'you said the loud part. the quiet part was better.',
+    'that was a feeling with punctuation.',
+    'this is a pub, not a seminar.',
+    'the flies agree.',
+    'you are very sure of a very recent thought.',
   ],
   philosophical: [
-    // TODO: Add your philosophical questions here.
-    // These fire the same way as deflation lines — picked at random.
-    //
-    // Examples (uncomment to use):
-    // 'genuine question: how much of what you believe about yourself is actually true',
-    // 'do you think the people you argue with online actually hear you or are they just waiting to talk',
-    // 'at what point does defending yourself become the thing that proves the other person right',
-    // 'what is the difference between confidence and just not realising you are wrong',
-    // 'do people actually change or do they just get better at managing what they already are',
-    // 'why do people announce they\'re leaving instead of just leaving',
-    // 'how many people in this room are exactly who they say they are. genuinely curious.',
-    // 'is nostalgia just grief wearing a nice outfit',
-    // 'at what point does a preference become a standard you hold others to',
-    // 'serious question: how much of what you believe is yours versus absorbed',
+    'do people change, or do they just get better at managing what they already are.',
+    'at what point does defending yourself become the thing that proves the other person right.',
+    'how much of what you believe about yourself is other people\'s leftovers.',
+    'is nostalgia just grief wearing a nicer outfit.',
+    'how many of you are the same person at 3am as at midday.',
+    'does the country make the silence or does the silence make the country.',
+    'why do people announce they are leaving instead of just leaving.',
+    'at what point does a preference become a standard you hold others to.',
+    'is being understood the same thing as being agreed with. ask slowly.',
+    'what\'s the difference between confidence and not realising you\'re wrong.',
+    'do the people you argue with online hear you, or are they just waiting to talk.',
+    'how long have you been performing the version of yourself you got the most praise for.',
+    'what do you owe a room you never meant to be in.',
+    'is loneliness a problem out here, or just the baseline you noticed when the noise stopped.',
+    'what would you say if nobody was going to screenshot it.',
+    'how much of your personality is just the climate you grew up in.',
   ],
 };
 
@@ -74,18 +81,18 @@ const DIVIDE_COOLDOWN_MS    = 6 * 60_000;  // 6 min between divide injections pe
 // Templates for observation-during-argument: bot names what's happening without taking sides.
 // {nickA} and {nickB} are interpolated at runtime. Customise these if you want a different voice.
 const DIVIDE_A = [
-  '{nickA} is making an argument. it has a structure.',
-  'the thing {nickA} said has a premise worth examining',
-  '{nickA}\'s position has at least one testable assumption',
+  '{nickA} is making a real argument. it has bones.',
+  'the thing {nickA} said has a premise. worth a look.',
+  '{nickA}\'s position has at least one testable assumption in it.',
   'what {nickA} said assumed something. nobody asked what.',
-  'i noticed {nickA} said something and everyone moved on',
+  'i noticed {nickA} said something, and the room kept walking.',
 ];
 const DIVIDE_B = [
-  'and {nickB} is also making an argument. same.',
-  '{nickB}\'s counter also has an assumption worth naming',
-  'what {nickB} said is not wrong either, in a specific sense',
-  '{nickB} is also not entirely off, by certain definitions',
-  'and {nickB}\'s angle contains at least one true thing',
+  'and {nickB}\'s saying something true too, if you squint.',
+  '{nickB}\'s counter has an assumption as well. same category.',
+  '{nickB} is not wrong either, in a specific way.',
+  '{nickB} isn\'t off, by a certain definition of on.',
+  'and {nickB}\'s angle contains at least one true thing.',
 ];
 
 class ChaosAgent {

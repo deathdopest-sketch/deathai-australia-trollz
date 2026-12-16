@@ -69,17 +69,12 @@ class ResponseSanitizer {
     /\bplayin\s+at\b/i,
     /\bain't\s+got\s+time\s+fo\b/i,
     /\bwatcha\s+(say|think|want|got|doin)\b/i,
-    // Broader AAVE / dialect drift — contractions and dropped-g patterns
-    /\bain't\s+(he|she|they|we|it)\b/i,          // "ain't he", "ain't she"
-    /\b\w+in'\s+(ta|tah)\s+\w+/i,                // "tryin' ta do", "gonna ta"
-    /\bwhat\s+even\s+matter/i,                    // "what even matter" (missing s)
-    /\bsomethin'\b/i,
-    /\bnothin'\b/i,
-    /\beverythin'\b/i,
-    // "Death is [negative]" — always reads as targeting the owner Death in meatspace
-    // ZomB has no legitimate reason to frame "death" as a joke/loser/waste etc.
-    /\bdeath\s+is\s+(such\s+a\s+)?(a\s+)?(joke|loser|waste|sad|pathetic|dead\s+weight|irrelevant|nothing|nobody)\b/i,
-    /\byeah\s+death\s+is\b/i,
+    // Broader AAVE / dialect drift — AAVE-specific contractions stay banned.
+    // NOTE: Australian allowlist — somethin'/nothin'/everythin' are legitimate dropped-g
+    // forms in Australian English and must survive. They used to live here; removed.
+    /\bain't\s+(he|she|they|we|it)\b/i,          // "ain't he", "ain't she" — AAVE
+    /\b\w+in'\s+(ta|tah)\s+\w+/i,                // "tryin' ta do" — AAVE "ta" particle
+    /\bwhat\s+even\s+matter/i,                    // missing-s AAVE form
     // Reddit filler jargon — off-character
     /\bYMMV\b/,
     /\bIMHO\b/i,
@@ -357,7 +352,10 @@ class ResponseSanitizer {
    * Less strict than JUNK (no full drop), but enough to quarantine from context window.
    */
   static DIALECT_DRIFT = [
-    // Overused filler words — quarantine from history if present (breaks reinforcement loop)
+    // Overused filler words — quarantine from history if present (breaks reinforcement loop).
+    // AUSTRALIAN ALLOWLIST: mate, nah, yeah nah, nah yeah, reckon, reckons, arvo, servo,
+    // dunno, heaps, chucked, bloody, mongrel, ya, somethin', nothin', everythin' — all
+    // preserved. "innit" (British) and "matey" (dilution) still banned.
     /\binnit\b/i,
     /\bmatey\b/i,
     /\bfo\s+(sho|real|sure|da)\b/i,
@@ -366,14 +364,12 @@ class ResponseSanitizer {
     /\boutch(a|ea)\b/i,
     /\blil\s+bit\b/i,
     /\bsumbody\b/i,
-    /\bya\s+(kno|feel|dig|heard)\b/i,
+    /\bya\s+(kno|feel|dig|heard)\b/i,                // AAVE "ya kno" variants — not Aussie "ya"
     /\bain't\s+got\s+time\s+fo\b/i,
     /\bain't\s+(he|she|they|we|it)\b/i,
     /\bjus\s+(be|vibin|rollin|messin|playin)\b/i,
     /\bwatcha\s+(say|think|want|doin)\b/i,
     /\bwudn\b|\binna\b|\bimma\b.*\bimma\b/i,
-    /\bsomethin'\b/i,
-    /\bnothin'\b/i,
     /\bwhat\s+even\s+matter\b/i,
     // Dropped-letter contractions with apostrophe + ta (common AI AAVE pattern)
     /\b\w+in'\s+ta\b/i,

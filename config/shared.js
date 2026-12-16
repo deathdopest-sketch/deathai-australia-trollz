@@ -3,9 +3,30 @@
 // =============================================================================
 'use strict';
 
-/** Chrome executable — both bots use the same system Chrome. */
-const BROWSER_PATH = process.env.BROWSER_PATH ||
-  'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+/** Chrome executable — both bots use the same system Chrome.
+ *
+ * Resolution order:
+ *  1. BROWSER_PATH env var (always wins)
+ *  2. puppeteer.executablePath() — bundled Chromium, works on Linux/Docker/CI
+ *  3. Windows system Chrome fallback
+ */
+let BROWSER_PATH;
+if (process.env.BROWSER_PATH) {
+  BROWSER_PATH = process.env.BROWSER_PATH;
+} else {
+  try {
+    // puppeteer bundles its own Chromium — preferred on Linux/Docker
+    const puppeteer = require('puppeteer');
+    const bundled   = puppeteer.executablePath?.();
+    if (bundled && require('fs').existsSync(bundled)) {
+      BROWSER_PATH = bundled;
+    }
+  } catch (_) {}
+  // Final fallback: Windows system Chrome
+  if (!BROWSER_PATH) {
+    BROWSER_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+  }
+}
 
 /** Ollama API settings — override via env for remote/alt instances. */
 const OLLAMA = {

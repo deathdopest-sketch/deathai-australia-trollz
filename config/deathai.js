@@ -82,6 +82,11 @@ if (!CONFIG.LOGIN_EMAIL || !CONFIG.LOGIN_PASS) {
   process.exit(1);
 }
 
+// Warn on insecure defaults — these should be set before exposing the HTTP API
+if (!process.env.OWNER_SECRET) {
+  console.warn('[DeathAi] WARNING: OWNER_SECRET is not set — HTTP API has no auth protection. Set OWNER_SECRET in .env.');
+}
+
 // ========================== IDENTITY REGISTRY ================================
 //
 // This is how the bot recognises specific accounts by nick.

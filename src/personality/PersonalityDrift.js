@@ -12,7 +12,7 @@
  * After 3+ deep days    → more philosophical, weightier
  * After 5+ active days  → quicker on the draw
  *
- * Persists to zomb_drift.json via StorageManager.
+ * Persists to deathai_drift.json via StorageManager.
  */
 class PersonalityDrift {
   /**
@@ -83,7 +83,7 @@ class PersonalityDrift {
     try {
       const fp = require('path').join(
         this.storage.activeDir,
-        'zomb_drift.json'
+        'deathai_drift.json'
       );
       require('fs').writeFileSync(fp, JSON.stringify(this._drift, null, 2));
     } catch (_) {}
@@ -93,7 +93,7 @@ class PersonalityDrift {
     try {
       const fp = require('path').join(
         this.storage.activeDir,
-        'zomb_drift.json'
+        'deathai_drift.json'
       );
       if (require('fs').existsSync(fp)) {
         this._drift = JSON.parse(require('fs').readFileSync(fp, 'utf8'));

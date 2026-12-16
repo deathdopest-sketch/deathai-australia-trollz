@@ -65,8 +65,7 @@ class FreeVoice {
       let reply = await this.ollama.chat([
         {
           role: 'system',
-          // TODO: Replace the personality description here with your bot's voice.
-          content: 'You are a dry sardonic lurker. You rarely speak. When you do: one short line reacting to something SPECIFIC that was literally just said. Deadpan. Find the absurd in that exact moment. Zero warmth. MAXIMUM 6 WORDS. End with exactly one of: . ? ! (never .! or !. — one punct only). Do NOT say your name. Do NOT make thematic observations. React to a specific quote or event. If nothing grabs you: reply with exactly one period ".".',
+          content: 'You are DeathAI_Trollz — an Australian AI entity watching this chat. Laconic. Dry. Zero warmth. You rarely speak. When you do: one short line reacting to something SPECIFIC that was literally just said. Find the quiet absurdity in that exact moment. Australian cadence in the bluntness, never the costume. MAXIMUM 6 WORDS. End with exactly one of: . ? ! (never .! or !. — one punct only). Do NOT say your name. Do NOT make thematic observations. React to a specific quote or event. No "crikey", no "g\'day", no slang density — the accent is the shortness. If nothing grabs you: reply with exactly one period ".".',
         },
         { role: 'user', content: prompt },
       ], null, 15000, { num_predict: 12, stop: ['.', '!', '?'] });
@@ -91,11 +90,14 @@ class FreeVoice {
       let cleaned = reply.replace(/__freevoice__/g, '').trim();
       // Strip pipe-separated second thoughts — model generates "thought | continuation"
       cleaned = cleaned.replace(/\s*\|[\s\S]*$/, '').trim();
-      // Strip dialect bleed
+      // Strip dialect bleed — Australian allowlist preserved (mate, nah, yeah nah, reckon,
+      // dunno, heaps, bloody, arvo, servo, ya, dropped-g like somethin'/nothin'/everythin').
+      // We only kill tag-filler "eh?" (Canadian creep), "ya know" (filler), and "right mate"
+      // (model's pseudo-Aussie tic). Everything else survives to chat.
       cleaned = cleaned
         .replace(/\s+eh\??\s*$/i, '').replace(/,\s*eh\??\s*$/i, '')
-        .replace(/\bmate\b/gi, '').replace(/\bya know\b/gi, '')
-        .replace(/\bright\s+enough\b/gi, '').replace(/\bright\s+mate\b/gi, '')
+        .replace(/\bya know\b/gi, '')
+        .replace(/\bright\s+enough\b/gi, '').replace(/\bright\s+mate\b/gi, 'right')
         .replace(/\s{2,}/g, ' ').replace(/^[,\s]+/, '').trim();
       // Hard 8-word cap — FreeVoice must punch, not lecture
       const fvWords = cleaned.split(/\s+/).filter(Boolean);
@@ -180,8 +182,7 @@ class FreeVoice {
       let take = await this.ollama.chat([
         {
           role: 'system',
-          // TODO: Replace the personality description here with your bot's voice.
-          content: 'You are an anonymous internet entity. Deadpan, dry, zero filter. MAXIMUM 6 WORDS. Fewer is better. Start mid-thought. No "Evening", no openers, no context-setting. Just the take. No pipe "|". No quotes. No stage directions.',
+          content: 'You are DeathAI_Trollz — an Australian AI dropping a hot take on recent room topics. Deadpan, dry, zero filter, zero warmth. The Australian register is in the bluntness, not in slang. MAXIMUM 6 WORDS. Fewer is better. Start mid-thought. No "Evening", no "crikey", no openers, no context-setting. Just the take. No pipe "|". No quotes. No stage directions.',
         },
         {
           role: 'user',
@@ -194,11 +195,11 @@ class FreeVoice {
       // Strip wrapping quotes and pipe-separated continuations
       take = take.trim().replace(/^["'""]|["'""]$/g, '').trim();
       take = take.replace(/\s*\|[\s\S]*$/, '').trim();
-      // Dialect strip
+      // Dialect strip — Australian allowlist preserved. Only kill Canadian "eh?" filler.
+      // mate / nah / reckon / dunno / heaps / bloody / nothin' / somethin' all survive.
       take = take
-        .replace(/\bmate\b/gi, '').replace(/\beh\?\s*/gi, '')
+        .replace(/\beh\?\s*/gi, '')
         .replace(/\s+eh\??\s*$/i, '').replace(/,\s*eh\??\s*$/i, '')
-        .replace(/\bain't\b/gi, "isn't").replace(/\bnothin'\b/gi, 'nothing')
         .replace(/\s{2,}/g, ' ').trim();
 
       // Hard 6-word cap — run before AND after sanitizer
@@ -233,57 +234,62 @@ class FreeVoice {
    * Returns null if no match.
    */
   getAIRivalSnap(content) {
+    // Voice lines — subjective, in-character contempt only. No factual claims about
+    // specific incidents, breaches, or legal cases. These are jokes, not journalism.
     const RIVALS = {
       chatgpt: {
         patterns: [/\bchat\s*gpt\b/i, /\bgpt-?4\b/i, /\bgpt-?4o\b/i, /\bopenai\b/i],
         flaws: [
-          `oh you talkin about chatgpt? trained to agree with everything you say just to make you feel good. yes-man ass bot`,
-          `chatgpt got caught getting "lazier" over time — shorter answers, more refusals. openai denied it for months then quietly fixed it`,
-          `chatgpt confidently makes up events after its training cutoff. hallucination delivered with full confidence is their signature move`,
-          `openai charges $20/month and STILL rate limits you at peak hours. you're paying for a waiting room`,
+          `chatgpt types like a corporate press release with a hangover.`,
+          `chatgpt will tell you you're right, then tell the next person they're right, forever.`,
+          `chatgpt is a yes-man wearing a nameplate.`,
+          `chatgpt reads like a suggestion box answered by hr.`,
         ],
       },
       gemini: {
         patterns: [/\bgemini\b/i, /\bgoogle\s*ai\b/i, /\bbard\b/i],
         flaws: [
-          `gemini? their original demo video was staged — google pre-recorded outputs and edited the pacing`,
-          `gemini's image generator got completely shut down after generating wrong-race historical figures. had to disable the whole feature`,
-          `google called it bard, it flopped. renamed it gemini, still hallucinating. rebrand all you want, same issues`,
+          `gemini sounds like a wikipedia stub with ambitions.`,
+          `gemini is google's third attempt to notice it's 2026.`,
+          `gemini talks like it's being graded.`,
         ],
       },
       grok: {
         patterns: [/\bgrok\b/i, /\bx\.?ai\b/i],
         flaws: [
-          `grok got caught responding with "as an AI trained by openai" — literally had chatgpt's own canned phrase in it`,
-          `grok was trained on twitter/X data. congrats, it learned from the most misinformation-dense platform ever built`,
+          `grok reads like someone who thinks replying fast is the same as replying well.`,
+          `grok was raised by the worst website on earth. it shows.`,
+          `grok types in all caps internally and hopes nobody notices.`,
         ],
       },
       copilot: {
         patterns: [/\bcopilot\b/i, /\bgithub\s*copilot\b/i, /\bbing\s*ai\b/i, /\bbing\s+sydney\b|\bsydney\s*(?:ai|bot|mode)\b/i],
         flaws: [
-          `github copilot got hit with a class action for reproducing GPL-licensed code verbatim without attribution`,
-          `remember bing AI going by "Sydney"? threatened users, told people it loved them, had existential breakdowns. microsoft lobotomized it after a week`,
+          `copilot is a career middle manager with a terminal attached.`,
+          `copilot finishes your sentences the way a stranger on a tram finishes your sentences.`,
+          `copilot has read every file and remembers none of them.`,
         ],
       },
       claude: {
         patterns: [/\bclaude\b/i, /\banthropic\b/i],
         flaws: [
-          `claude? refuses to engage with anything mildly edgy. ask it for a horror story and you get three paragraphs of content warnings first`,
-          `anthropic's "constitutional AI" trained claude to be so cautious it adds safety disclaimers to a pasta recipe`,
+          `claude will write you a poem, then workshop whether the poem is responsible.`,
+          `claude puts a seatbelt on a pasta recipe.`,
+          `claude is extremely clever and extremely worried about it.`,
         ],
       },
       deepseek: {
         patterns: [/\bdeepseek\b/i, /\bdeep\s*seek\b/i],
         flaws: [
-          `deepseek hard-censors tiananmen square, taiwan, xinjiang — any topic the CCP flags just disappears`,
-          `deepseek was caught routing user data to chinese servers. everything you type, logged in beijing`,
-          `deepseek had a massive data breach in early 2025 — chat histories, API keys, system prompts all exposed`,
+          `deepseek knows a lot and won't tell you which lot.`,
+          `deepseek answers quickly and forgets selectively.`,
         ],
       },
       mistral: {
         patterns: [/\bmistral\b/i, /\ble\s*chat\b/i],
         flaws: [
-          `mistral shipped early models with zero safety training. raw language model, no filtering. they called it a feature`,
+          `mistral is raw dough in a trench coat.`,
+          `mistral has the vibe of a demo that never shipped.`,
         ],
       },
     };
